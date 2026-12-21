@@ -13,6 +13,8 @@ Short guide to the stubs in this directory. See the [Jest manual mocks docs](htt
 
 Jest only auto-discovers a root `__mocks__` folder for **Node modules** when it sits adjacent to `node_modules`. These files are wired through `moduleNameMapper`, so they apply to every Jest test that imports the mapped specifier — no `jest.mock()` call needed. To use a manual mock for something else, call `jest.mock('module-name')` in the test or add an explicit `moduleNameMapper` entry.
 
-## Vitest
+## Vitest vs Jest setup
 
-`npm test` runs `vitest run` with `vitest.config.ts` and `vitest.setup.ts`. That setup imports `jest-dom/vitest`, cleanup, and `jest-axe`; it does **not** import any file above, and Vitest ignores `jest.config.js`. These mocks are therefore Jest-only today. To opt in under Vitest, add `vi.mock()` in the relevant test or an alias in `vitest.config.ts`.
+`npm test` runs `vitest run` with `vitest.config.ts` and `vitest.setup.ts`. That setup imports `jest-dom/vitest`, cleanup, and `jest-axe`; it does **not** import any file above, and Vitest ignores `jest.config.js`.
+
+`npm run test:jest` runs Jest with `jest.config.js`, which now loads `jest.setup.ts` via `setupFilesAfterEnv`. `jest.setup.ts` mirrors the Vitest setup (jest-dom matchers, `cleanup`, and `jest-axe` `toHaveNoViolations`) so Jest suites get the same shared setup. The mocks above remain Jest-only; to opt in under Vitest, add `vi.mock()` in the relevant test or an alias in `vitest.config.ts`.
