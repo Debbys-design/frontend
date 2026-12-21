@@ -40,6 +40,23 @@ describe("POST /api/share", () => {
     expect(await res.json()).toMatchObject({ field: "url" });
   });
 
+  it("rejects a javascript: url", async () => {
+    const res = await post({ url: "javascript:alert(1)" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ field: "url" });
+  });
+
+  it("rejects a data: url", async () => {
+    const res = await post({ url: "data:text/html,x" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ field: "url" });
+  });
+
+  it("accepts a valid https url", async () => {
+    const res = await post({ url: "https://zenith.example/share/abc" });
+    expect(res.status).not.toBe(400);
+  });
+
   it("signs a card built from the sharer's own ledger, ignoring client-sent numbers", async () => {
     const res = await post({ kind: "trade", positionId: "p1", pnlPct: 9000, privacy: { hideAbsolutePnl: false } }, "tok");
     expect(res.status).toBe(200);
