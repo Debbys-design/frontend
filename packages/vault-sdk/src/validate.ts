@@ -141,3 +141,19 @@ export function assertAmountPrecision(value: number, name = "amount"): number {
   }
   return value;
 }
+
+/**
+ * Validates a withdrawal amount against the caller's balance before the
+ * request is sent. Skips the balance comparison when `balance` is undefined
+ * so callers that do not track balance keep working.
+ */
+export function assertWithdrawalAmount(amount: number, balance?: number): number {
+  assertAmountPrecision(amount, "amount");
+  if (balance !== undefined && amount > balance) {
+    throw new VaultSdkError(
+      "validation",
+      `amount must not exceed the available balance of ${balance}, received ${amount}`,
+    );
+  }
+  return amount;
+}
